@@ -1,0 +1,46 @@
+# Part of Zebroo GmbH. See LICENSE file for full copyright and licensing details (www.zebroo.de/license).
+# Field catalog for Odoo 16.0 (see common.yaml).
+extends: common.yaml
+odoo_version: "16.0"
+
+vars:
+  label_invoice: Invoice Address
+  label_delivery: Delivery Address
+  label_other: Other Address
+  partner_display: display_name
+
+# Odoo 16 stores the partner's full name in display_name instead of
+# complete_name. The recompute SQL is repeated on purpose: only the target
+# column differs, and a variable for the column would make the common rule
+# harder to read.
+remove_rules: [res_partner.complete_name, discuss_channel.description, discuss_channel.name]
+
+rules:
+  - model: res.partner
+    table: res_partner
+    field: display_name
+    rule: recompute
+    requires: [parent_id, company_name, commercial_company_name, is_company, type]
+    sql: |
+      UPDATE res_partner p
+         SET display_name = x.v
+        FROM (SELECT c.id,
+                     btrim(CASE WHEN (COALESCE(c.company_name, '') <> '' OR c.parent_id IS NOT NULL)
+                                     AND NOT COALESCE(c.is_company, false)
+                                THEN COALESCE(NULLIF(c.commercial_company_name, ''), par.name, '') || ', ' || n.nm
+                                ELSE n.nm END) AS v
+                FROM res_partner c
+                LEFT JOIN res_partner par ON par.id = c.parent_id
+               CROSS JOIN LATERAL (
+                     SELECT CASE WHEN COALESCE(c.name, '') = ''
+                                      AND (COALESCE(c.company_name, '') <> '' OR c.parent_id IS NOT NULL)
+                                 THEN CASE c.type WHEN 'invoice' THEN '{label_invoice}'
+                                                  WHEN 'delivery' THEN '{label_delivery}'
+                                                  WHEN 'other' THEN '{label_other}'
+                                                  ELSE '' END
+                                 ELSE COALESCE(c.name, '') END AS nm) n) x
+       WHERE x.id = p.id AND p.display_name IS DISTINCT FROM x.v
+  # Odoo 16 names the channel table mail_channel.
+  - {model: mail.channel, table: mail_channel, field: description, rule: clear}
+  - {model: mail.channel, table: mail_channel, field: name, rule: fixed, sql: "'Chat ' || t.id", where: "t.channel_type = 'chat'",
+     note: "not in the concept; direct chats are named after the members"}

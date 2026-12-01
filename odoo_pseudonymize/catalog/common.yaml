@@ -1,0 +1,313 @@
+# Part of Zebroo GmbH. See LICENSE file for full copyright and licensing details (www.zebroo.de/license).
+#
+# Field catalog shared by all Odoo versions (concept "zCloud: Pseudonymisierte
+# Stages", section 3). The version files (16.0.yaml ...) extend it.
+#
+# A rule names model, table and field. Missing tables or columns are skipped
+# and show up as "nicht vorhanden" in the protocol. Order inside the file
+# matters only for clear/fixed and recompute rules.
+#
+# SQL in "where", "sql" and "fixed: sql" is trusted catalog code. "t" is the
+# alias of the rule's table. "{name}" inserts a catalog variable, "{table}"
+# the rule's table; write literal braces as "{{" and "}}".
+
+login_keep: [admin, __system__, public, default, portaltemplate]
+
+rules:
+  # --- 3.2 partners and companies -----------------------------------------
+  - {model: res.partner, table: res_partner, field: name, rule: pseudo_name, company_column: is_company, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: company_name, rule: pseudo_company, exclude_own_company: id,
+     note: "not in the concept; free text with the company name of a contact"}
+  - {model: res.partner, table: res_partner, field: email, rule: pseudo_email, name_from: name, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: email_normalized, rule: pseudo_email, name_from: name, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: phone, rule: pseudo_phone, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: mobile, rule: pseudo_phone, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: phone_sanitized, rule: pseudo_phone, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: street, rule: pseudo_street, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: zip, rule: pseudo_zip_city, city_field: city, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: vat, rule: pseudo_vat, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: street2, rule: clear, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: ref, rule: clear, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: company_registry, rule: clear, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: website, rule: clear, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: comment, rule: clear, exclude_own_company: id}
+  - {model: res.partner, table: res_partner, field: signup_token, rule: clear}
+  - {model: res.partner, table: res_partner, field: signup_type, rule: clear}
+  - {model: res.partner, table: res_partner, field: signup_expiration, rule: clear}
+  - {model: mail.blacklist, table: mail_blacklist, rule: delete}
+  - {model: phone.blacklist, table: phone_blacklist, rule: delete}
+
+  # --- 3.3 users -----------------------------------------------------------
+  - {model: res.users, table: res_users, field: login, rule: pseudo_login}
+  - {model: res.users, table: res_users, field: password, rule: clear}
+  - {model: res.users, table: res_users, field: signature, rule: clear}
+  - {model: res.users, table: res_users, field: totp_secret, rule: clear}
+  - {model: res.users, table: res_users, field: oauth_uid, rule: clear}
+  - {model: res.users, table: res_users, field: oauth_access_token, rule: clear}
+  - {model: res.users.apikeys, table: res_users_apikeys, rule: delete}
+  - {model: res.users.log, table: res_users_log, rule: delete}
+
+  # --- 3.4 employees ---------------------------------------------------------
+  - {model: resource.resource, table: resource_resource, field: name, rule: pseudo_name, where: "t.resource_type = 'user'"}
+  - {model: hr.employee, table: hr_employee, field: work_email, rule: pseudo_email}
+  - {model: hr.employee, table: hr_employee, field: private_email, rule: pseudo_email}
+  - {model: hr.employee, table: hr_employee, field: work_phone, rule: pseudo_phone}
+  - {model: hr.employee, table: hr_employee, field: mobile_phone, rule: pseudo_phone}
+  - {model: hr.employee, table: hr_employee, field: private_phone, rule: pseudo_phone}
+  - {model: hr.employee, table: hr_employee, field: private_street, rule: pseudo_street}
+  - {model: hr.employee, table: hr_employee, field: private_zip, rule: pseudo_zip_city, city_field: private_city}
+  - {model: hr.employee, table: hr_employee, field: private_street2, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: birthday, rule: fixed, sql: "make_date(extract(year from t.birthday)::int, 1, 1)"}
+  - {model: hr.employee, table: hr_employee, field: place_of_birth, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: country_of_birth, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: identification_id, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: ssnid, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: sinid, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: passport_id, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: permit_no, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: visa_no, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: emergency_contact, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: emergency_phone, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: spouse_complete_name, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: spouse_birthdate, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: children, rule: fixed, value: 0}
+  - {model: hr.employee, table: hr_employee, field: barcode, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: pin, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: notes, rule: clear}
+  - {model: hr.employee, table: hr_employee, field: private_car_plate, rule: clear, note: "not in the concept"}
+  - {model: hr.contract, table: hr_contract, field: wage, rule: fixed, value: 3000}
+  - {model: hr.contract, table: hr_contract, field: hourly_wage, rule: fixed, value: 20}
+  - {model: hr.applicant, table: hr_applicant, field: partner_name, rule: pseudo_name}
+  - {model: hr.applicant, table: hr_applicant, field: email_from, rule: pseudo_email, name_from: partner_name}
+  - {model: hr.applicant, table: hr_applicant, field: email_normalized, rule: pseudo_email, name_from: partner_name}
+  - {model: hr.applicant, table: hr_applicant, field: partner_phone, rule: pseudo_phone}
+  - {model: hr.applicant, table: hr_applicant, field: partner_phone_sanitized, rule: pseudo_phone}
+  - {model: hr.applicant, table: hr_applicant, field: partner_mobile, rule: pseudo_phone}
+  - {model: hr.candidate, table: hr_candidate, field: partner_name, rule: pseudo_name}
+  - {model: hr.candidate, table: hr_candidate, field: email_from, rule: pseudo_email, name_from: partner_name}
+  - {model: hr.candidate, table: hr_candidate, field: email_normalized, rule: pseudo_email, name_from: partner_name}
+  - {model: hr.candidate, table: hr_candidate, field: partner_phone, rule: pseudo_phone}
+  - {model: hr.candidate, table: hr_candidate, field: partner_phone_sanitized, rule: pseudo_phone}
+
+  # --- 3.5 bank data and payments --------------------------------------------
+  - {model: res.partner.bank, table: res_partner_bank, field: acc_number, rule: pseudo_iban, exclude_own_company: partner_id}
+  - {model: res.partner.bank, table: res_partner_bank, field: sanitized_acc_number, rule: pseudo_iban, exclude_own_company: partner_id}
+  - {model: res.partner.bank, table: res_partner_bank, field: acc_holder_name, rule: pseudo_name, exclude_own_company: partner_id}
+  - {model: account.bank.statement.line, table: account_bank_statement_line, field: partner_name, rule: pseudo_name}
+  - {model: account.bank.statement.line, table: account_bank_statement_line, field: account_number, rule: pseudo_iban}
+  - {model: account.bank.statement.line, table: account_bank_statement_line, field: payment_ref, rule: clear}
+  - {model: account.bank.statement.line, table: account_bank_statement_line, field: narration, rule: clear}
+  - {model: payment.token, table: payment_token, rule: delete}
+  - {model: payment.transaction, table: payment_transaction, field: partner_name, rule: pseudo_name}
+  - {model: payment.transaction, table: payment_transaction, field: partner_email, rule: pseudo_email, name_from: partner_name}
+  - {model: payment.transaction, table: payment_transaction, field: partner_phone, rule: pseudo_phone}
+  - {model: payment.transaction, table: payment_transaction, field: partner_address, rule: pseudo_street}
+  - {model: payment.transaction, table: payment_transaction, field: partner_zip, rule: pseudo_zip_city, city_field: partner_city}
+  - {model: account.move, table: account_move, field: invoice_source_email, rule: pseudo_email,
+     note: "not in the concept; vendor bills received by mail"}
+
+  # --- 3.6 chatter, mails, tracking, activities ------------------------------
+  - {model: mail.message, table: mail_message, field: body, rule: clear, value: "<p>—</p>"}
+  - {model: mail.message, table: mail_message, field: subject, rule: clear}
+  - {model: mail.message, table: mail_message, field: record_name, rule: clear}
+  - {model: mail.message, table: mail_message, field: email_from, rule: clear}
+  - {model: mail.message, table: mail_message, field: reply_to, rule: clear}
+  - {model: mail.message, table: mail_message, field: message_id, rule: clear}
+  - {model: mail.mail, table: mail_mail, rule: delete}
+  - {model: mail.tracking.value, table: mail_tracking_value, rule: delete}
+  - {model: mail.notification, table: mail_notification, field: failure_reason, rule: clear}
+  - {model: mail.activity, table: mail_activity, field: summary, rule: clear}
+  - {model: mail.activity, table: mail_activity, field: note, rule: clear}
+  - {model: mail.guest, table: mail_guest, field: name, rule: pseudo_name}
+  - {model: mail.guest, table: mail_guest, field: email, rule: pseudo_email, name_from: name}
+  - {model: discuss.channel, table: discuss_channel, field: description, rule: clear}
+  - {model: discuss.channel, table: discuss_channel, field: name, rule: fixed, sql: "'Chat ' || t.id", where: "t.channel_type = 'chat'",
+     note: "not in the concept; direct chats are named after the members"}
+  - {model: mailing.trace, table: mailing_trace, field: email, rule: pseudo_email}
+  - {model: mailing.contact, table: mailing_contact, field: name, rule: pseudo_name}
+  - {model: mailing.contact, table: mailing_contact, field: email, rule: pseudo_email, name_from: name}
+  - {model: sms.sms, table: sms_sms, rule: delete}
+  - {model: rating.rating, table: rating_rating, field: feedback, rule: clear}
+  - {model: calendar.event, table: calendar_event, field: description, rule: clear}
+  - {model: calendar.event, table: calendar_event, field: location, rule: clear}
+  - {model: crm.lead, table: crm_lead, field: contact_name, rule: pseudo_name}
+  - {model: crm.lead, table: crm_lead, field: partner_name, rule: pseudo_company}
+  - {model: crm.lead, table: crm_lead, field: email_from, rule: pseudo_email, name_from: contact_name}
+  - {model: crm.lead, table: crm_lead, field: email_normalized, rule: pseudo_email, name_from: contact_name}
+  - {model: crm.lead, table: crm_lead, field: phone, rule: pseudo_phone}
+  - {model: crm.lead, table: crm_lead, field: mobile, rule: pseudo_phone}
+  - {model: crm.lead, table: crm_lead, field: phone_sanitized, rule: pseudo_phone}
+  - {model: crm.lead, table: crm_lead, field: street, rule: pseudo_street}
+  - {model: crm.lead, table: crm_lead, field: zip, rule: pseudo_zip_city, city_field: city}
+  - {model: crm.lead, table: crm_lead, field: street2, rule: clear}
+  - {model: crm.lead, table: crm_lead, field: website, rule: clear}
+  - {model: crm.lead, table: crm_lead, field: description, rule: clear}
+  - {model: website.visitor, table: website_visitor, rule: delete}
+  - {model: ir.logging, table: ir_logging, rule: delete}
+  - {model: bus.bus, table: bus_bus, rule: delete}
+
+  # --- recompute stored computed fields ----------------------------------------
+  - model: res.partner
+    table: res_partner
+    field: commercial_company_name
+    rule: recompute
+    requires: [commercial_partner_id, company_name, is_company]
+    sql: |
+      UPDATE res_partner p
+         SET commercial_company_name = x.v
+        FROM (SELECT c.id,
+                     CASE WHEN cp.is_company AND COALESCE(cp.name, '') <> '' THEN cp.name
+                          ELSE c.company_name END AS v
+                FROM res_partner c
+                LEFT JOIN res_partner cp ON cp.id = c.commercial_partner_id) x
+       WHERE x.id = p.id AND p.commercial_company_name IS DISTINCT FROM x.v
+  - model: res.partner
+    table: res_partner
+    field: complete_name
+    rule: recompute
+    requires: [parent_id, company_name, commercial_company_name, is_company, type]
+    sql: |
+      UPDATE res_partner p
+         SET complete_name = x.v
+        FROM (SELECT c.id,
+                     btrim(CASE WHEN (COALESCE(c.company_name, '') <> '' OR c.parent_id IS NOT NULL)
+                                     AND NOT COALESCE(c.is_company, false)
+                                THEN COALESCE(NULLIF(c.commercial_company_name, ''), par.name, '') || ', ' || n.nm
+                                ELSE n.nm END) AS v
+                FROM res_partner c
+                LEFT JOIN res_partner par ON par.id = c.parent_id
+               CROSS JOIN LATERAL (
+                     SELECT CASE WHEN COALESCE(c.name, '') = ''
+                                      AND (COALESCE(c.company_name, '') <> '' OR c.parent_id IS NOT NULL)
+                                 THEN CASE c.type WHEN 'invoice' THEN '{label_invoice}'
+                                                  WHEN 'delivery' THEN '{label_delivery}'
+                                                  WHEN 'other' THEN '{label_other}'
+                                                  ELSE '' END
+                                 ELSE COALESCE(c.name, '') END AS nm) n) x
+       WHERE x.id = p.id AND p.complete_name IS DISTINCT FROM x.v
+  - model: hr.employee
+    table: hr_employee
+    field: name
+    rule: recompute
+    requires: [resource_id]
+    sql: |
+      UPDATE hr_employee e
+         SET name = r.name
+        FROM resource_resource r
+       WHERE r.id = e.resource_id AND e.name IS DISTINCT FROM r.name
+  - model: calendar.attendee
+    table: calendar_attendee
+    field: common_name
+    rule: recompute
+    requires: [partner_id]
+    note: "not in the concept; stored copy of the attendee's partner name"
+    sql: |
+      UPDATE calendar_attendee a
+         SET common_name = p.name
+        FROM res_partner p
+       WHERE p.id = a.partner_id AND a.common_name IS DISTINCT FROM p.name
+  - model: account.move
+    table: account_move
+    field: invoice_partner_display_name
+    rule: recompute
+    requires: [partner_id, invoice_source_email]
+    note: "not in the concept; stored copy of the partner's display name"
+    sql: |
+      UPDATE account_move m
+         SET invoice_partner_display_name = p.{partner_display}
+        FROM res_partner p
+       WHERE p.id = m.partner_id AND m.invoice_partner_display_name IS DISTINCT FROM p.{partner_display};
+      UPDATE account_move m
+         SET invoice_partner_display_name = '@From: ' || m.invoice_source_email
+       WHERE m.partner_id IS NULL AND m.invoice_source_email IS NOT NULL
+         AND m.invoice_partner_display_name IS DISTINCT FROM '@From: ' || m.invoice_source_email
+
+# --- 3.7 attachments and filestore ----------------------------------------------
+# Rows are binary attachments (type = 'binary'). "keep" is a positive list:
+# everything that matches no keep entry gets a placeholder.
+attachments:
+  delete:
+    - name: Bilder von Partnern, Mitarbeitern und Benutzern (ohne eigene Firma)
+      where: >-
+        res_model IN ('res.partner', 'hr.employee', 'hr.employee.public', 'res.users')
+        AND res_field LIKE 'image%'
+        AND NOT (res_model = 'res.partner' AND res_id IN (SELECT partner_id FROM res_company WHERE partner_id IS NOT NULL))
+  keep:
+    - {name: Assets (Ansichten), where: "res_model = 'ir.ui.view'"}
+    - {name: Assets (Bundles), where: "url LIKE '/web/assets/%'"}
+    - {name: Öffentliche Dateien ohne Datensatz, where: "public AND COALESCE(res_id, 0) = 0"}
+    - {name: Produktbilder, where: "res_model IN ('product.template', 'product.product', 'product.image')"}
+    - {name: Firmenlogo, where: "res_model = 'res.company'"}
+    - name: Bilder des Partners der eigenen Firma (Firmenlogo)
+      where: "res_model = 'res.partner' AND res_id IN (SELECT partner_id FROM res_company WHERE partner_id IS NOT NULL)"
+    - {name: Website-Inhalte, where: "res_model = 'website'"}
+    - {name: Menü-Symbole, where: "res_model = 'ir.ui.menu'"}
+
+# --- neutralisation fallback (without --addons-path) ------------------------------
+# Copied from the data/neutralize.sql files of Odoo. Entries with a table run
+# only when the table exists.
+neutralize:
+  - name: base.mail_server_inactive
+    table: ir_mail_server
+    sql: UPDATE ir_mail_server SET active = false
+  - name: base.mail_server_dummy
+    table: ir_mail_server
+    sql: >-
+      INSERT INTO ir_mail_server (name, smtp_port, smtp_host, smtp_encryption, active, smtp_authentication)
+      VALUES ('neutralization - disable emails', 1025, 'invalid', 'none', true, 'login')
+  - name: base.cron_inactive
+    table: ir_cron
+    sql: >-
+      UPDATE ir_cron SET active = false WHERE id NOT IN (
+        SELECT res_id FROM ir_model_data WHERE model = 'ir.cron' AND name = 'autovacuum_job' AND module = 'base')
+  - name: base.is_neutralized
+    table: ir_config_parameter
+    sql: >-
+      INSERT INTO ir_config_parameter (key, value) VALUES ('database.is_neutralized', true)
+      ON CONFLICT (key) DO UPDATE SET value = true
+  - name: mail.template_server
+    table: mail_template
+    sql: UPDATE mail_template SET mail_server_id = NULL
+  - name: mail.fetchmail_inactive
+    table: fetchmail_server
+    sql: UPDATE fetchmail_server SET active = false
+  - name: mail.web_push_keys
+    table: ir_config_parameter
+    sql: >-
+      DELETE FROM ir_config_parameter
+      WHERE key IN ('mail.web_push_vapid_private_key', 'mail.web_push_vapid_public_key', 'mail.sfu_server_key')
+  - name: mail.push
+    table: mail_push
+    sql: TRUNCATE mail_push
+  - name: mail.push_device
+    table: mail_push_device
+    sql: TRUNCATE mail_push_device CASCADE
+  - name: payment.provider_disabled
+    table: payment_provider
+    sql: UPDATE payment_provider SET state = 'disabled' WHERE state NOT IN ('test', 'disabled')
+  - name: delivery.test_environment
+    table: delivery_carrier
+    sql: UPDATE delivery_carrier SET prod_environment = false
+  - name: delivery.external_inactive
+    table: delivery_carrier
+    sql: UPDATE delivery_carrier SET active = false WHERE delivery_type NOT IN ('fixed', 'base_on_rule')
+  - name: website.domain
+    table: website
+    sql: UPDATE website SET domain = NULL
+  - name: website.ribbon
+    table: ir_ui_view
+    sql: UPDATE ir_ui_view SET active = true WHERE key IN ('website.neutralize_ribbon', 'web.neutralize_banner')
+  - name: website.cdn
+    table: website
+    sql: UPDATE website SET cdn_activated = false
+  - name: website.robots
+    table: website
+    sql: "UPDATE website SET robots_txt = E'User-agent: *\\nDisallow: /'"
+  - name: iap.account_token
+    table: iap_account
+    sql: >-
+      UPDATE iap_account SET account_token = 'dummy_value+disabled'
+      WHERE account_token IS NOT NULL AND account_token NOT LIKE '%+disabled'
+  - name: auth_oauth.provider_disabled
+    table: auth_oauth_provider
+    sql: UPDATE auth_oauth_provider SET enabled = false

@@ -1,0 +1,18 @@
+# Part of Zebroo GmbH. See LICENSE file for full copyright and licensing details (www.zebroo.de/license).
+# Field catalog for Odoo 18.0 (see common.yaml).
+extends: common.yaml
+odoo_version: "18.0"
+
+vars:
+  label_invoice: Invoice Address
+  label_delivery: Delivery Address
+  label_other: Other Address
+  partner_display: complete_name
+
+neutralize:
+  - name: base.webhook_disabled
+    table: ir_act_server
+    sql: >-
+      UPDATE ir_act_server SET webhook_url = 'neutralization - disable webhook'
+      WHERE state = 'webhook'
+
