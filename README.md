@@ -16,6 +16,21 @@ Two tools live in this repository:
 uv venv && uv pip install -e '.[dev]'
 ```
 
+### Docker image
+
+The image holds only the tool, no Postgres programs; it runs as an
+unprivileged user. Pass `--user` with the owner of the work directory, so the
+copy and the protocol are not owned by root.
+
+```bash
+docker build -t registry.zebroo.de/odoo-pseudonymize:0.1.0 .
+docker push registry.zebroo.de/odoo-pseudonymize:0.1.0      # after the merge
+docker run --rm --user "$(id -u):$(id -g)" --network container:<postgres> \
+    -v /data:/data -e PGHOST=127.0.0.1 -e PGUSER=odoo \
+    registry.zebroo.de/odoo-pseudonymize:0.1.0 \
+    --db stage_copy --confirm-copy stage_copy --protocol /data/work/protocol.json
+```
+
 ### Run
 
 Run it only on a disposable copy. `--confirm-copy` must repeat the name of the
