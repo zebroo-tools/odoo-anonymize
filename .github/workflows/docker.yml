@@ -1,0 +1,24 @@
+# Part of Zebroo GmbH. See LICENSE file for full copyright and licensing details (www.zebroo.de/license).
+# Builds the odoo-pseudonymize image and checks that it starts. Pushing to the
+# registry is done by hand after a release (see README, "Docker image").
+name: docker
+
+on:
+  pull_request:
+    paths: [Dockerfile, .dockerignore, pyproject.toml, "odoo_pseudonymize/**", .github/workflows/docker.yml]
+  push:
+    branches: ["19.0"]
+    paths: [Dockerfile, .dockerignore, pyproject.toml, "odoo_pseudonymize/**", .github/workflows/docker.yml]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t odoo-pseudonymize:ci .
+      - name: Starts and finds its catalogs
+        run: |
+          docker run --rm odoo-pseudonymize:ci --version
+          docker run --rm --entrypoint python odoo-pseudonymize:ci -c \
+            "import importlib.resources as r; assert (r.files('odoo_pseudonymize') / 'catalog' / 'common.yaml').is_file()"
