@@ -1,0 +1,48 @@
+# Part of Zebroo GmbH. See LICENSE file for full copyright and licensing details (www.zebroo.de/license).
+# Field catalog for Odoo 19.0 (see common.yaml).
+#
+# Odoo 19 moved the private and contract data of employees from hr_employee
+# and hr_contract to hr_version (one row per contract version).
+extends: common.yaml
+odoo_version: "19.0"
+
+vars:
+  label_invoice: Invoice
+  label_delivery: Delivery
+  label_other: Other
+  partner_display: complete_name
+
+remove_rules:
+  - hr_employee.private_street
+  - hr_employee.private_street2
+  - hr_employee.private_zip
+  - hr_employee.identification_id
+  - hr_employee.ssnid
+  - hr_employee.sinid
+  - hr_employee.passport_id
+  - hr_employee.spouse_complete_name
+  - hr_employee.spouse_birthdate
+  - hr_employee.children
+  - hr_employee.notes
+  - hr_contract.wage
+  - hr_contract.hourly_wage
+
+rules:
+  - {model: hr.version, table: hr_version, field: private_street, rule: pseudo_street}
+  - {model: hr.version, table: hr_version, field: private_zip, rule: pseudo_zip_city, city_field: private_city}
+  - {model: hr.version, table: hr_version, field: private_street2, rule: clear}
+  - {model: hr.version, table: hr_version, field: identification_id, rule: clear}
+  - {model: hr.version, table: hr_version, field: ssnid, rule: clear}
+  - {model: hr.version, table: hr_version, field: passport_id, rule: clear}
+  - {model: hr.version, table: hr_version, field: spouse_complete_name, rule: clear}
+  - {model: hr.version, table: hr_version, field: spouse_birthdate, rule: clear}
+  - {model: hr.version, table: hr_version, field: children, rule: fixed, value: 0}
+  - {model: hr.version, table: hr_version, field: wage, rule: fixed, value: 3000}
+
+neutralize:
+  - name: base.webhook_disabled
+    table: ir_act_server
+    sql: >-
+      UPDATE ir_act_server SET webhook_url = 'neutralization - disable webhook'
+      WHERE state = 'webhook'
+

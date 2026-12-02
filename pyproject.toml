@@ -1,0 +1,61 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "odoo-pseudonymize"
+version = "0.1.0"
+description = "Pseudonymise a temporary copy of an Odoo database and its filestore"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Other proprietary" }
+authors = [{ name = "Zebroo GmbH", email = "hello@zebroo.de" }]
+dependencies = ["psycopg2-binary>=2.9", "PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "towncrier>=24"]
+
+[project.scripts]
+odoo-pseudonymize = "odoo_pseudonymize.cli:main"
+
+[tool.setuptools]
+packages = ["odoo_pseudonymize"]
+
+[tool.setuptools.package-data]
+odoo_pseudonymize = ["catalog/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.towncrier]
+directory = "changelog.d"
+filename = "CHANGELOG.md"
+start_string = "<!-- towncrier release notes start -->\n"
+title_format = "## {version} ({project_date})"
+issue_format = "{issue}"
+underlines = ["", "", ""]
+
+[[tool.towncrier.type]]
+directory = "security"
+name = "Sicherheit"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "added"
+name = "Neu"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "changed"
+name = "Geändert"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "fixed"
+name = "Behoben"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "removed"
+name = "Entfernt"
+showcontent = true
