@@ -49,3 +49,11 @@ def test_two_runs_give_different_pseudonyms():
     values = ["Erika Mustermann", "Max Muster", "Anna Becker", "Hans Meier"]
     assert [g.pseudo_name(a, v) for v in values] != [g.pseudo_name(b, v) for v in values]
     assert g.pseudo_iban(a, "DE44500105175407324931") != g.pseudo_iban(b, "DE44500105175407324931")
+
+
+def test_reserved_email_domains():
+    for address in ("demo@example.com", "admin@yourcompany.example.com", "a@b.example", "x@shop.test",
+                    "user7@example.invalid", "root@localhost"):
+        assert g.is_reserved_email(address), address
+    for address in ("erika@kunde-ag.de", "max@example.de", "a@notexample.com", "a@test.de"):
+        assert not g.is_reserved_email(address), address

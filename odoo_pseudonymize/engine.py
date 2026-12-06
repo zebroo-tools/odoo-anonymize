@@ -14,7 +14,7 @@ from psycopg2 import sql
 from psycopg2.extras import Json, execute_values
 
 from .db import OWN_PARTNERS_SQL
-from .generators import EMAIL_RE, GENERATORS, PSEUDO_DOMAIN, looks_like_iban, pseudo_zip_city
+from .generators import EMAIL_RE, GENERATORS, is_reserved_email, looks_like_iban, pseudo_zip_city
 
 BATCH = 2000
 MISSING = "nicht vorhanden"
@@ -34,7 +34,8 @@ class Needles:
         if kind == "email":
             for match in EMAIL_RE.findall(value):
                 match = match.lower()
-                if not match.endswith("@" + PSEUDO_DOMAIN):
+                # Pseudonyms and placeholder addresses are no personal data.
+                if not is_reserved_email(match):
                     self.email.add(match)
         elif kind == "iban":
             compact = re.sub(r"\s+", "", value).upper()
