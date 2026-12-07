@@ -1,0 +1,5 @@
+*
+!pyproject.toml
+!README.md
+!odoo_pseudonymize/
+**/__pycache__
