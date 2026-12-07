@@ -20,16 +20,26 @@ uv venv && uv pip install -e '.[dev]'
 
 The image holds only the tool, no Postgres programs; it runs as an
 unprivileged user. Pass `--user` with the owner of the work directory, so the
-copy and the protocol are not owned by root.
+copy and the protocol are not owned by root. The base image is pinned by digest
+and the Python dependencies come from `requirements.lock` (exported from
+`uv.lock`, with hashes).
 
 ```bash
 docker build -t registry.zebroo.de/odoo-pseudonymize:0.1.0 .
 docker push registry.zebroo.de/odoo-pseudonymize:0.1.0      # after the merge
+# Mount the common parent of source filestore and work directory: the tool
+# hardlinks files from the source into the destination, and hardlinks do not cross
+# two bind mounts. It writes only into the work directory.
 docker run --rm --user "$(id -u):$(id -g)" --network container:<postgres> \
     -v /data:/data -e PGHOST=127.0.0.1 -e PGUSER=odoo \
     registry.zebroo.de/odoo-pseudonymize:0.1.0 \
     --db stage_copy --confirm-copy stage_copy --protocol /data/work/protocol.json
 ```
+
+The image is referenced by the shop as `ZCLOUD_PSEUDO_IMAGE`
+(`registry.zebroo.de/odoo-pseudonymize:<version>`); the call in the seed passes
+`--db <copy> --confirm-copy <copy>`, the source and destination filestore and the
+protocol file.
 
 ### Run
 

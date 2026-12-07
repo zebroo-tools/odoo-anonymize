@@ -1,5 +1,6 @@
 *
 !pyproject.toml
+!requirements.lock
 !README.md
 !odoo_pseudonymize/
 **/__pycache__
