@@ -15,6 +15,7 @@ ORIGINALS = [
     "erika@kunde-ag.de", "kontakt@kunde-ag.de", "erika.privat@web.de", "Mustermann", "Kunde AG",
     "DE44 5001", "DE44500105175407324931", "Gartenweg", "Rosenweg", "1234567", "9998887",
     "L01X00T47", "12150685M123", "rechnung@lieferant.de", "hooks.kunde-ag.de", "erp.kunde-ag.de", "geheim",
+    "max.muster@gmail.com",
 ]
 
 
@@ -90,6 +91,18 @@ def test_mail_cleared_and_deleted(done):
     assert db.value("SELECT count(*) FROM mail_mail") == 0
     assert db.value("SELECT count(*) FROM mail_tracking_value") == 0
     assert db.value("SELECT count(*) FROM mail_activity WHERE note IS NOT NULL OR summary IS NOT NULL") == 0
+
+
+def test_stored_copies_and_leftovers(done):
+    db, *_ = done
+    leads = db.query("SELECT email_normalized, email_domain_criterion FROM crm_lead ORDER BY id")
+    assert [c for _n, c in leads] == ["@example.invalid", "@example.invalid", None]
+    assert db.value("SELECT count(*) FROM mail_compose_message") == 0
+    phones = [p for (p,) in db.query("SELECT partner_phone FROM project_task ORDER BY id")]
+    assert phones[0].startswith("+49 30 ") and phones[0] != "+49 171 1234567" and phones[1] is None
+    # shipped templates stay as they are: placeholder domains are no personal data
+    assert "mark.brown23@example.com" in db.value("SELECT body_html::text FROM mail_template")
+    assert db.value("SELECT email FROM res_partner WHERE id = 8").endswith("@example.invalid")
 
 
 def test_attachments(done):

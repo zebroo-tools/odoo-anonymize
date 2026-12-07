@@ -120,3 +120,24 @@ CREATE TABLE product_template (id serial PRIMARY KEY, name jsonb);
 INSERT INTO product_template (name) VALUES ('{"en_US": "Chair", "de_DE": "Stuhl"}');
 CREATE TABLE sale_order (id serial PRIMARY KEY, partner_id int, note text);
 INSERT INTO sale_order (partner_id, note) VALUES (3, '<p>Zahlbar in 14 Tagen</p>');
+
+-- Stored copies and leftovers that keep contact data outside the main fields.
+INSERT INTO res_partner (id, name, complete_name, commercial_partner_id, email, email_normalized) VALUES
+  (8, 'Mark Brown', 'Mark Brown', 8, 'mark.brown23@example.com', 'mark.brown23@example.com');
+CREATE TABLE crm_lead (
+  id serial PRIMARY KEY, contact_name varchar, email_from varchar, email_normalized varchar,
+  email_domain_criterion varchar
+);
+INSERT INTO crm_lead (contact_name, email_from, email_normalized, email_domain_criterion) VALUES
+  ('Erika Mustermann', 'erika@kunde-ag.de', 'erika@kunde-ag.de', '@kunde-ag.de'),
+  ('Max Muster', 'Max Muster <max.muster@gmail.com>', 'max.muster@gmail.com', 'max.muster@gmail.com'),
+  (NULL, NULL, NULL, NULL);
+CREATE TABLE mail_compose_message (id serial PRIMARY KEY, email_from varchar, body text);
+INSERT INTO mail_compose_message (email_from, body) VALUES
+  ('Erika Mustermann <erika@kunde-ag.de>', '<p>Hallo Erika</p>');
+CREATE TABLE project_task (id serial PRIMARY KEY, name varchar NOT NULL, partner_phone varchar);
+INSERT INTO project_task (name, partner_phone) VALUES ('Einrichtung', '+49 171 1234567'), ('Intern', NULL);
+-- Shipped Odoo templates quote placeholder addresses that demo partners also use.
+CREATE TABLE mail_template (id serial PRIMARY KEY, body_html jsonb, mail_server_id int);
+INSERT INTO mail_template (body_html) VALUES
+  ('{"en_US": "<p>Dear Mark Brown (mark.brown23@example.com), welcome!</p>"}');

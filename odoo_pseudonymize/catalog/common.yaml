@@ -115,6 +115,8 @@ rules:
   - {model: mail.message, table: mail_message, field: message_id, rule: clear}
   - {model: mail.mail, table: mail_mail, rule: delete}
   - {model: mail.tracking.value, table: mail_tracking_value, rule: delete}
+  - {model: mail.compose.message, table: mail_compose_message, rule: delete,
+     note: "not in the concept; transient wizard rows keep sender and text of unsent mails"}
   - {model: mail.notification, table: mail_notification, field: failure_reason, rule: clear}
   - {model: mail.activity, table: mail_activity, field: summary, rule: clear}
   - {model: mail.activity, table: mail_activity, field: note, rule: clear}
@@ -142,6 +144,8 @@ rules:
   - {model: crm.lead, table: crm_lead, field: street2, rule: clear}
   - {model: crm.lead, table: crm_lead, field: website, rule: clear}
   - {model: crm.lead, table: crm_lead, field: description, rule: clear}
+  - {model: project.task, table: project_task, field: partner_phone, rule: pseudo_phone,
+     note: "not in the concept; stored copy of the customer's phone"}
   - {model: website.visitor, table: website_visitor, rule: delete}
   - {model: ir.logging, table: ir_logging, rule: delete}
   - {model: bus.bus, table: bus_bus, rule: delete}
@@ -185,6 +189,17 @@ rules:
                                                   ELSE '' END
                                  ELSE COALESCE(c.name, '') END AS nm) n) x
        WHERE x.id = p.id AND p.complete_name IS DISTINCT FROM x.v
+  - model: crm.lead
+    table: crm_lead
+    field: email_domain_criterion
+    rule: recompute
+    requires: [email_normalized]
+    note: "not in the concept; holds the whole address for mail providers like gmail.com"
+    sql: |
+      UPDATE crm_lead l
+         SET email_domain_criterion = x.v
+        FROM (SELECT id, substring(email_normalized FROM '@[^@]+$') AS v FROM crm_lead) x
+       WHERE x.id = l.id AND l.email_domain_criterion IS DISTINCT FROM x.v
   - model: hr.employee
     table: hr_employee
     field: name

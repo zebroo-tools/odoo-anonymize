@@ -12,6 +12,12 @@ from .wordlists import COMPANY_WORDS, FIRST_NAMES, LAST_NAMES, STREETS, ZIP_CITI
 
 PSEUDO_DOMAIN = "example.invalid"
 
+# Domains reserved for documentation and testing (RFC 2606, RFC 6761). No
+# person can own an address there; Odoo uses them for demo data and quotes
+# them in its shipped mail templates.
+RESERVED_DOMAINS = ("example.com", "example.net", "example.org")
+RESERVED_TLDS = ("example", "invalid", "test", "localhost")
+
 # ISO 13616 IBAN lengths per country (subset that covers SEPA and neighbours).
 IBAN_LENGTHS = {
     "AD": 24, "AT": 20, "BE": 16, "BG": 22, "CH": 21, "CY": 28, "CZ": 24,
@@ -24,6 +30,14 @@ IBAN_LENGTHS = {
 
 IBAN_RE = re.compile(r"^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$")
 EMAIL_RE = re.compile(r"[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}", re.IGNORECASE)
+
+
+def is_reserved_email(address):
+    """True if the address belongs to a reserved documentation/test domain."""
+    domain = address.rsplit("@", 1)[-1].lower().rstrip(".")
+    if domain.rsplit(".", 1)[-1] in RESERVED_TLDS:
+        return True
+    return any(domain == d or domain.endswith("." + d) for d in RESERVED_DOMAINS)
 
 
 def _pick(seq, digest, start):
